@@ -1,0 +1,1032 @@
+:root {
+  --accent: #60a5fa;
+  --accent-hover: #3b82f6;
+  --glass: rgba(255,255,255,0.15);
+  --glass-dark: rgba(0,0,0,0.35);
+  --hint-color: #fffa65;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  min-height: 100vh;
+  background: linear-gradient(270deg,#ff6ec4,#7873f5,#42e695);
+  background-size: 600% 600%;
+  animation: bg 20s ease infinite;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+body.dark {
+  background: linear-gradient(270deg,#020617,#0a0f1a,#1a1f2b);
+}
+
+@keyframes bg {
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* 5. IMPROVEMENT: Disco Mode */
+body.disco-mode {
+  animation: discoBg 0.5s linear infinite !important;
+}
+@keyframes discoBg {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+/* 4. IMPROVEMENT: Wasted Filter */
+body.wasted .main-dashboard {
+  filter: grayscale(100%) blur(2px) contrast(1.2);
+  transition: filter 2s ease;
+}
+
+/* 1. IMPROVEMENT: Nightmare Theme */
+body.theme-nightmare {
+  background: linear-gradient(135deg, #1a0505, #3d0000, #000000) !important;
+  color: #ff3333;
+}
+body.theme-nightmare .cell {
+  border-color: #800000;
+  color: #ff0000;
+  text-shadow: 0 0 10px #ff0000;
+  background: rgba(50, 0, 0, 0.6);
+  box-shadow: inset 0 0 20px #300;
+}
+
+/* 2. IMPROVEMENT: Earthquake Effect */
+body.earthquake .main-dashboard {
+  animation: earthquake 0.5s cubic-bezier(.36,.07,.19,.97) both infinite;
+}
+@keyframes earthquake {
+  10%, 90% { transform: translate3d(-2px, 0, 0) rotate(-1deg); }
+  20%, 80% { transform: translate3d(4px, 0, 0) rotate(1deg); }
+  30%, 50%, 70% { transform: translate3d(-6px, 0, 0) rotate(-2deg); }
+  40%, 60% { transform: translate3d(6px, 0, 0) rotate(2deg); }
+}
+
+/* 3. IMPROVEMENT: Victory Dance */
+.victory-dance {
+  animation: bounceAvatar 0.6s infinite alternate cubic-bezier(0.5, 0.05, 1, 0.5);
+}
+@keyframes bounceAvatar {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-20px) scale(1.2); }
+}
+
+.container {
+  margin: 20px;
+  padding: 20px;
+  border-radius: 20px;
+  backdrop-filter: blur(15px);
+  background: var(--glass);
+  width: 350px;
+}
+
+body.dark .container {
+  background: var(--glass-dark);
+}
+
+/* CONSOLIDATED BOARD AND CELL STYLES */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 8px;
+  margin: 20px 0;
+  justify-content: center;
+  position: relative; /* Needed for the win line positioning */
+  align-items: center;
+  transition: transform 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.cell {
+  height: 100px;
+  width: 100px;
+  font-size: 2.5rem;
+  font-weight: bold;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.1);
+}
+
+.cell:hover {
+  animation: jiggle 0.5s;
+}
+
+/* Click animation (add class via JS) */
+.cell.clicked {
+  animation: cellPop 0.3s ease forwards;
+}
+
+@keyframes cellPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.cell.X {
+  color: #f87171;
+  text-shadow: 0 0 15px #f87171;
+}
+
+.cell.O {
+  color: #60a5fa;
+  text-shadow: 0 0 15px #60a5fa;
+}
+.cell.win {
+  background: gold;
+  animation: winFlash .8s infinite alternate;
+}
+
+/* A fun jiggle animation for hovering over cells */
+@keyframes jiggle {
+  0%, 100% { transform: rotate(0deg) scale(1.05); }
+  25% { transform: rotate(-3deg) scale(1.1); }
+  75% { transform: rotate(3deg) scale(1.1); }
+}
+
+.cell.hint {
+  background: var(--hint-color);
+  box-shadow: 0 0 20px lime;
+  animation: hintFlash 1s ease-in-out infinite alternate;
+}
+
+@keyframes hintFlash {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(1.05); opacity: 1; }
+}
+
+@keyframes winFlash {
+  from {transform:scale(1)}
+  to {transform:scale(1.12)}
+}
+
+.timer-bar {
+  height: 8px;
+  background: rgba(255,255,255,.3);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+#timerProgress {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+}
+
+button {
+  padding: 10px 18px;
+  margin: 4px;
+  border: none;
+  border-radius: 8px;
+  background: #222;
+  color: #60a5fa;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: #333;
+  box-shadow: 0 0 10px #60a5fa;
+}
+
+.emoji-pop {
+  position: absolute;
+  font-size: 24px;
+  pointer-events: none;
+}
+
+@keyframes pop {
+  0%{transform:scale(0)}
+  50%{transform:scale(1.3)}
+  100%{transform:translateY(-30px)}
+}
+
+@keyframes blink {
+  0%,100%{opacity:.2}
+  50%{opacity:1}
+}
+
+/* AI Confidence Bar Styles */
+.ai-confidence-container {
+  margin-top: 15px;
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(0,0,0,0.1);
+  text-align: center;
+  color: #fff;
+}
+
+#aiConfidenceText {
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+}
+
+.ai-confidence-bar-background {
+  background: rgba(0,0,0,0.2);
+  border-radius: 5px;
+  height: 10px;
+  overflow: hidden;
+}
+
+#aiConfidenceBar {
+  height: 100%;
+  width: 50%; /* Default state */
+  background-color: gold;
+  border-radius: 5px;
+  transition: width 0.5s ease, background-color 0.5s ease;
+}
+
+.leaderboard {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  text-align: center;
+  box-shadow: 0 0 15px rgba(96,165,250,0.5);
+}
+
+body.dark .leaderboard {
+  background: rgba(0,0,0,0.35);
+}
+
+.leaderboard h3 {
+  margin-bottom: 8px;
+  text-shadow: 0 0 10px #60a5fa;
+}
+
+.leaderboard span {
+  font-weight: bold;
+  color: #60a5fa;
+}
+
+#funNote {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: #fffa65;
+  text-align: center;
+  font-weight: bold;
+  text-shadow: 0 0 5px #fff, 0 0 10px #ff0;
+}
+
+/* Splash Screen */
+.splash {
+  position: fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  color:#fff;
+  font-family: 'Arial', sans-serif;
+  z-index:1000;
+  text-align:center;
+  animation: fadeIn 1s ease;
+}
+
+/* 5. IMPROVEMENT: 3D Tilt Container */
+.splash-content {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+  transform-style: preserve-3d;
+  transition: transform 0.1s ease-out;
+  max-width: 500px;
+  width: 90%;
+}
+
+/* 4. IMPROVEMENT: Warp Speed Transition */
+.splash-content.warp-out {
+  animation: warpZoom 0.8s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+}
+@keyframes warpZoom {
+  0% { transform: scale(1) translateZ(0); opacity: 1; }
+  100% { transform: scale(20) translateZ(500px); opacity: 0; }
+}
+
+.splash input {
+  margin-top:20px;
+  padding:10px;
+  font-size:16px;
+  border-radius:5px;
+  border:none;
+}
+
+.splash button {
+  margin-top:15px;
+  padding:12px 25px;
+  font-size:18px;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+  background:#ffcc00;
+  color:#000;
+  transition: transform 0.2s ease;
+}
+
+.splash button:hover {
+  transform: scale(1.1);
+}
+
+/* 3. IMPROVEMENT: Glitch Effect Start Button */
+.splash button#startBtn {
+  position: relative;
+  overflow: hidden;
+}
+.splash button#startBtn:hover {
+  animation: glitch-skew 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+  color: #fff;
+}
+.splash button#startBtn:hover::before,
+.splash button#startBtn:hover::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #ffcc00;
+}
+.splash button#startBtn:hover::before {
+  left: 2px;
+  text-shadow: -1px 0 #ff00c1;
+  clip: rect(44px, 450px, 56px, 0);
+  animation: glitch-anim 2s infinite linear alternate-reverse;
+}
+.splash button#startBtn:hover::after {
+  left: -2px;
+  text-shadow: -1px 0 #00fff9;
+  clip: rect(44px, 450px, 56px, 0);
+  animation: glitch-anim2 2s infinite linear alternate-reverse;
+}
+@keyframes glitch-anim {
+  0% { clip: rect(30px, 9999px, 10px, 0); }
+  20% { clip: rect(80px, 9999px, 90px, 0); }
+  40% { clip: rect(10px, 9999px, 50px, 0); }
+  60% { clip: rect(40px, 9999px, 20px, 0); }
+  80% { clip: rect(20px, 9999px, 60px, 0); }
+  100% { clip: rect(60px, 9999px, 30px, 0); }
+}
+@keyframes glitch-anim2 {
+  0% { clip: rect(10px, 9999px, 80px, 0); }
+  20% { clip: rect(50px, 9999px, 10px, 0); }
+  40% { clip: rect(20px, 9999px, 40px, 0); }
+  60% { clip: rect(60px, 9999px, 20px, 0); }
+  80% { clip: rect(30px, 9999px, 60px, 0); }
+  100% { clip: rect(90px, 9999px, 10px, 0); }
+}
+@keyframes glitch-skew {
+  0% { transform: skew(0deg); }
+  20% { transform: skew(-2deg); }
+  40% { transform: skew(2deg); }
+  60% { transform: skew(-1deg); }
+  80% { transform: skew(1deg); }
+  100% { transform: skew(0deg); }
+}
+
+/* Glowing "Play Now" Button */
+/* Removed old glow to avoid conflict with glitch, or keep it subtle */
+
+@keyframes glow {
+  from {
+    box-shadow: 0 0 10px #ffcc00, 0 0 20px #ffcc00;
+  }
+  to {
+    box-shadow: 0 0 20px #ffea00, 0 0 40px #ffea00;
+  }
+}
+
+/* 1. IMPROVEMENT: Shake Animation for Invalid Input */
+@keyframes shakeInput {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-5px); }
+  100% { transform: translateX(0); }
+}
+.shake-input {
+  animation: shakeInput 0.3s ease-in-out;
+  border: 2px solid #ff4444 !important;
+  box-shadow: 0 0 15px #ff4444 !important;
+}
+
+/* 2. IMPROVEMENT: Splash Avatar Selection */
+.splash-avatar-selection {
+  display: flex;
+  gap: 15px;
+  margin: 10px 0 20px 0;
+  justify-content: center;
+}
+.splash-avatar-option {
+  font-size: 2.5rem;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  opacity: 0.6;
+  filter: grayscale(0.8);
+}
+.splash-avatar-option:hover {
+  transform: scale(1.2) translateY(-5px);
+  opacity: 1;
+  filter: grayscale(0);
+}
+.splash-avatar-option.selected {
+  transform: scale(1.3) translateY(-10px);
+  opacity: 1;
+  filter: grayscale(0);
+  text-shadow: 0 0 20px gold;
+}
+
+/* Keyboard Hint on Splash */
+.splash-hint {
+  margin-top: 15px;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.7);
+  animation: fadeInOut 5s ease-in-out forwards;
+  opacity: 0;
+}
+
+/* 1. IMPROVEMENT: Dynamic Greeting */
+.splash-greeting {
+  font-size: 1.2rem;
+  color: #fffa65;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+/* 2. IMPROVEMENT: Mouse Sparkle Trail */
+.mouse-sparkle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: white;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: sparkleFade 0.8s linear forwards;
+  box-shadow: 0 0 10px white;
+}
+@keyframes sparkleFade {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0); opacity: 0; }
+}
+
+/* 3. IMPROVEMENT: Power Mode Particles */
+.power-particle {
+  position: absolute;
+  font-weight: bold;
+  pointer-events: none;
+  animation: flyUp 0.8s ease-out forwards;
+  font-size: 1.2rem;
+}
+@keyframes flyUp {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-50px) scale(0.5); opacity: 0; }
+}
+
+/* 1. IMPROVEMENT: Rank Badge */
+.splash-rank {
+  font-size: 1rem;
+  font-weight: bold;
+  padding: 5px 15px;
+  border-radius: 20px;
+  background: rgba(0,0,0,0.3);
+  display: inline-block;
+  margin-bottom: 10px;
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #42e695;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* 2. IMPROVEMENT: Randomize Button & Input Group */
+.input-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+#randomizeIdentityBtn {
+  margin-top: 20px; /* Align with input margin */
+  padding: 10px;
+  font-size: 1.2rem;
+  background: #6366f1;
+  color: white;
+  width: 45px;
+}
+
+/* 5. IMPROVEMENT: Splash Music Toggle */
+.splash-music-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(255,255,255,0.2) !important;
+  width: 40px;
+  height: 40px;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.2rem !important;
+}
+
+/* Interactive Splash Title */
+.splash-title-char {
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55), color 0.3s;
+  cursor: default;
+}
+
+.splash-title-char:hover {
+  transform: translateY(-10px) rotate(10deg);
+  color: #ffcc00;
+}
+
+/* Smooth placeholder transition */
+.splash input::placeholder {
+  color: #ccc;
+  transition: opacity 0.5s ease-in-out;
+}
+
+/* Animated background for Splash Screen */
+#splashBgIcons {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: -1; /* Behind other splash content */
+}
+
+.splash-icon {
+  position: absolute;
+  color: rgba(255, 255, 255, 0.15);
+  font-size: 40px;
+  animation: float 25s linear infinite;
+  cursor: pointer; /* Make them seem clickable */
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(100vh) rotate(0deg);
+  }
+  100% {
+    transform: translateY(-10vh) rotate(720deg);
+  }
+}
+
+/* Poof animation for splash icons */
+.splash-icon.poof {
+  animation: splashPoof 0.3s ease-out forwards !important;
+}
+
+@keyframes splashPoof {
+  from { transform: scale(1); opacity: 1; }
+  to { transform: scale(0); opacity: 0; }
+}
+
+.splash-icon:nth-child(1) { left: 10%; animation-duration: 28s; animation-delay: -2s; }
+.splash-icon:nth-child(2) { left: 20%; animation-duration: 22s; animation-delay: -15s; }
+.splash-icon:nth-child(3) { left: 30%; animation-duration: 35s; animation-delay: -5s; }
+.splash-icon:nth-child(4) { left: 40%; animation-duration: 20s; animation-delay: 0s; }
+.splash-icon:nth-child(5) { left: 50%; animation-duration: 32s; animation-delay: -25s; }
+.splash-icon:nth-child(6) { left: 60%; animation-duration: 24s; animation-delay: -10s; }
+.splash-icon:nth-child(7) { left: 70%; animation-duration: 29s; animation-delay: -18s; }
+.splash-icon:nth-child(8) { left: 80%; animation-duration: 21s; animation-delay: -8s; }
+.splash-icon:nth-child(9) { left: 90%; animation-duration: 33s; animation-delay: -12s; }
+
+/* "How to Play" on Splash Screen */
+.splash-how-to-play {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 15px;
+  padding: 5px 25px;
+  margin: 20px 0;
+  max-width: 400px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.splash-how-to-play ul {
+  list-style-type: none;
+  padding: 0;
+  text-align: left;
+}
+
+.splash-how-to-play li {
+  margin-bottom: 10px;
+}
+
+/* Tooltip */
+.tooltip {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.8);
+  color: #fff;
+  padding: 8px 15px;
+  border-radius: 20px;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+  font-size:14px;
+  z-index: 999;
+}
+
+/* Confetti container */
+#confettiContainer {
+  position: fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  pointer-events: none;
+  z-index: 500;
+}
+
+/* Fade-in animation */
+@keyframes fadeIn {
+  0% { opacity:0 }
+  100% { opacity:1 }
+}
+
+@keyframes fadeInOut {
+  0%, 100% { opacity: 0; }
+  20%, 80% { opacity: 1; }
+}
+
+/* ======================================================
+   ✅ NEW FEATURES – APPENDED (NOT REMOVED ANYTHING)
+====================================================== */
+
+/* Active Turn Glow */
+.turn-active {
+  box-shadow: 0 0 20px #22c55e;
+  transform: scale(1.03);
+}
+
+/* Winning Line Animation */
+.win-line {
+  position: absolute;
+  height: 6px;
+  background: gold;
+  border-radius: 3px;
+  box-shadow: 0 0 20px gold;
+  animation: drawLine .6s ease;
+}
+
+@keyframes drawLine {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+/* ======================================================
+   ♿ ACCESSIBILITY MODE (NEW – ADDED SAFELY)
+====================================================== */
+
+body.accessible .cell {
+  font-size: 3rem;
+  height: 120px;
+}
+/* 3-Column Dashboard: Game Center + Side Panel Right */
+.main-dashboard {
+  display: flex;
+  justify-content: center; /* center game horizontally */
+  align-items: flex-start; /* top alignment */
+  gap: 40px; /* space between game and side panel */
+  padding: 20px;
+}
+
+/* Center Game Area */
+.game-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Right Side Panel */
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 260px;
+  position: sticky;
+  top: 20px; /* stays at top while scrolling */
+}
+
+/* Left Side Panel */
+.side-panel-left {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 260px;
+  position: sticky;
+  top: 20px;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 100px);
+  grid-template-rows: repeat(3, 100px);
+  gap: 10px;
+  margin: 20px 0;
+}
+
+/* CONFETTI ELEMENT */
+.confetti {
+  position: absolute;
+  font-size: 20px;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1000;
+}
+
+/* Generic Modal Styling (Fix for Avatar Modal) */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: none; /* Hidden by default */
+  justify-content: center;
+  align-items: center;
+  z-index: 2500; /* Ensure it's on top */
+}
+/* ======================================================
+   VICTORY MODAL STYLES
+====================================================== */
+
+#victoryModal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: none; /* Hidden by default */
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  z-index: 2000;
+  text-align: center;
+  color: white;
+}
+
+#victoryModal.active {
+  display: flex; /* Becomes visible when active */
+}
+
+#victoryText {
+  font-size: 3rem;
+  font-weight: bold;
+  text-shadow: 0 0 20px gold;
+  margin-bottom: 20px;
+}
+
+/* ======================================================
+   NEW FEATURES - From Gemini Suggestions
+====================================================== */
+
+/* Power-Ups Bar */
+.power-ups {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.power-up {
+  padding: 8px 12px;
+  font-size: 1.5rem; /* Emoji size */
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.power-up:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 15px var(--accent);
+}
+
+/* Draw/Loss Animations */
+.board.shake { animation: shake 0.8s cubic-bezier(.36,.07,.19,.97) both; }
+.board.fade-out { animation: fadeOut 0.5s ease-out forwards; }
+@keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; transform: scale(0.9); } }
+
+/* Winning Line Style */
+.win-line {
+  position: absolute;
+  background-color: gold;
+  height: 5px;
+  border-radius: 5px;
+  box-shadow: 0 0 10px gold;
+  transform-origin: left center;
+  animation: drawLine 0.5s ease-out, pulseGlow 1s infinite alternate; /* 5. IMPROVEMENT: Critical Win Line */
+}
+
+@keyframes drawLine {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes pulseGlow {
+  from { box-shadow: 0 0 10px gold; filter: brightness(1); }
+  to { box-shadow: 0 0 30px gold, 0 0 10px white; filter: brightness(1.5); }
+}
+
+/* Poof Animation for removed pieces */
+.cell.poof {
+  animation: poof 0.4s ease-out forwards;
+}
+
+@keyframes poof {
+  0% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+/* Settings Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: none; /* Hidden by default */
+  justify-content: center;
+  align-items: center;
+  z-index: 3000;
+}
+
+.modal-box {
+  background: #1a1f2b;
+  padding: 30px;
+  border-radius: 15px;
+  color: white;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: 0 5px 25px rgba(0,0,0,0.5);
+}
+
+.modal-box h2 {
+  margin-top: 0;
+  text-align: center;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.settings-grid label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-box button {
+  width: 100%;
+  padding: 12px;
+  font-size: 1rem;
+}
+
+/* Styles for the restored controls container */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+/* Chat Box Styles */
+.chat-box {
+  display: none; /* Hidden by default, shown via JS if needed */
+  flex-direction: column;
+  background: var(--glass);
+  border-radius: 15px;
+  padding: 15px;
+  margin-top: 20px;
+  width: 100%;
+  max-width: 350px; /* Match game area width */
+  box-sizing: border-box;
+}
+
+body.dark .chat-box {
+  background: var(--glass-dark);
+}
+
+.chat-box h3 {
+  margin-top: 0;
+  text-align: center;
+  color: white;
+}
+
+#chatMessages {
+  height: 120px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 8px;
+  padding: 10px;
+  color: white;
+  font-size: 0.9rem;
+}
+
+/* Styling for moved panels below the game */
+.moved-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 30px;
+  width: 100%;
+  max-width: 400px; /* Give them a consistent width */
+}
+
+.moved-panels .analytics {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 2. IMPROVEMENT: Fog of War Mode */
+.cell.foggy {
+  animation: fogFade 4s forwards; /* Pieces vanish after 4 seconds */
+}
+@keyframes fogFade {
+  0%, 60% { opacity: 1; filter: blur(0); }
+  100% { opacity: 0; filter: blur(8px); }
+}
+
+/* 3. IMPROVEMENT: Cinematic Victory Camera */
+.board.cinematic {
+  transform: scale(1.3) rotate(3deg);
+  pointer-events: none; /* Lock board during victory */
+}
+
+/* ====== FLOATING BACKGROUND ANIMATION ====== */
+.circles {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: -1; /* Behind everything */
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+.circles li {
+  position: absolute;
+  display: block;
+  list-style: none;
+  width: 20px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.2);
+  animation: animateCircles 25s linear infinite;
+  bottom: -150px;
+}
+
+.circles li:nth-child(1) { left: 25%; width: 80px; height: 80px; animation-delay: 0s; }
+.circles li:nth-child(2) { left: 10%; width: 20px; height: 20px; animation-delay: 2s; animation-duration: 12s; }
+.circles li:nth-child(3) { left: 70%; width: 20px; height: 20px; animation-delay: 4s; }
+.circles li:nth-child(4) { left: 40%; width: 60px; height: 60px; animation-delay: 0s; animation-duration: 18s; }
+.circles li:nth-child(5) { left: 65%; width: 20px; height: 20px; animation-delay: 0s; }
+.circles li:nth-child(6) { left: 75%; width: 110px; height: 110px; animation-delay: 3s; }
+.circles li:nth-child(7) { left: 35%; width: 150px; height: 150px; animation-delay: 7s; }
+.circles li:nth-child(8) { left: 50%; width: 25px; height: 25px; animation-delay: 15s; animation-duration: 45s; }
+.circles li:nth-child(9) { left: 20%; width: 15px; height: 15px; animation-delay: 2s; animation-duration: 35s; }
+.circles li:nth-child(10){ left: 85%; width: 150px; height: 150px; animation-delay: 0s; animation-duration: 11s; }
+
+@keyframes animateCircles {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; border-radius: 0; }
+  100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; border-radius: 50%; }
+}

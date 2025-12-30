@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tic Tac Toe – AI Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<!-- Splash / Welcome Screen -->
+<div id="splashScreen" class="splash">
+  <div id="splashBgIcons"></div>
+  <div class="splash-content" id="splashContent">
+    <button id="splashMusicBtn" class="splash-music-btn">🎵</button>
+    <h2 id="splashGreeting" class="splash-greeting"></h2>
+    <div id="splashRank" class="splash-rank"></div>
+    <h1 id="splashTitle">🎮 Welcome to Tic Tac Toe Pro! 🎮</h1>
+    <div class="splash-how-to-play">
+      <h3>How to Play</h3>
+      <ul>
+        <li>Get 3 of your marks in a row (vertically, horizontally, or diagonally) to win.</li>
+        <li>Use power-ups like Undo ↩️ to take back a move.</li>
+        <li>Challenge a friend, an AI, or watch two AIs battle it out!</li>
+      </ul>
+    </div>
+    <div id="splashAvatarContainer" class="splash-avatar-selection"></div>
+    <div class="input-group">
+      <input type="text" id="playerNameInput" placeholder="Enter your name" />
+      <button id="randomizeIdentityBtn" title="Randomize Me!">🎲</button>
+    </div>
+    <button id="startBtn" data-text="Play Now!">Play Now!</button>
+    <p id="splashHint" class="splash-hint">Tip: Press Enter to start!</p>
+  </div>
+</div>
+
+<!-- Confetti -->
+<div id="confettiContainer"></div>
+
+<!-- Tooltip -->
+<div id="tooltip" class="tooltip">Click any cell to start playing!</div>
+
+<header>
+  <h1>Tic Tac Toe</h1>
+  <div id="avatar">🤖</div>
+</header>
+
+<!-- ===== MAIN DASHBOARD: CENTER GAME + RIGHT PANEL ===== -->
+<div class="main-dashboard">
+
+  <!-- =================== LEFT: Side Panel =================== -->
+  <div class="side-panel-left">
+
+    <!-- Player Profile -->
+    <div class="analytics" id="profileCard">
+      <div id="playerAvatar" alt="Player Avatar" style="width:50px; height:50px; border-radius:50%; display:flex; justify-content:center; align-items:center; font-size: 30px; background: rgba(255,255,255,0.2);">🤖</div>
+      <h3>👤 Player Profile</h3>
+      <p>Name: <span id="pName">Player</span></p>
+      <p>Total Wins: <span id="pWins">0</span></p>
+      <p>Win Rate: <span id="pRate">0%</span></p>
+      <p>🔥 Streak: <span id="pStreak">0</span></p>
+      <button id="changeAvatarBtn">Change Avatar</button>
+    </div>
+  </div>
+  <!-- =================== CENTER: Game Area =================== -->
+  <div class="game-area">
+
+    <!-- CONTROLS -->
+    <div class="controls">
+      <select id="mode">
+        <option value="pvp">Player vs Player</option>
+        <option value="ai">Player vs AI</option>
+        <option value="aivsai">AI vs AI</option>
+      </select>
+
+      <select id="difficultySelect">
+        <option value="easy">Easy</option>
+        <option value="medium" selected>Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+
+      <select id="rulesetSelect">
+        <option value="standard">Standard Rules</option>
+        <option value="misere">Misere Rules</option>
+      </select>
+
+      <select id="boardSizeSelect">
+        <option value="3">Board Size: 3x3</option>
+        <option value="4">Board Size: 4x4</option>
+      </select>
+
+      <select id="aiPersonality">
+        <option value="friendly">😊 Friendly AI</option>
+        <option value="serious">🤖 Serious AI</option>
+        <option value="funny">😜 Funny AI</option>
+      </select>
+
+      <select id="themeSelect">
+        <option value="default">Default Theme</option>
+        <option value="space">🚀 Space Theme</option>
+        <option value="food">🍔 Food Theme</option>
+        <option value="animals">🐱 Animal Theme</option>
+        <option value="nightmare">👹 Nightmare Theme</option>
+      </select>
+
+      <select id="pieceSelect">
+        <option value="default">Default Pieces</option>
+        <!-- JS will populate more options based on theme -->
+      </select>
+
+      <button id="timerToggleBtn">⏱️ Timer: ON</button>
+      <label><input type="checkbox" id="darkToggle"> Dark Mode 🌙</label>
+      <label><input type="checkbox" id="musicToggle"> 🎵 Music</label>
+      <button id="voiceToggleBtn">🗣️ Voice: OFF</button>
+      <button id="fogToggleBtn">🌫️ Fog: OFF</button>
+    </div>
+    <p id="status">Player X Turn</p>
+
+    <p id="streakText"></p>
+    <p id="dailyChallenge"></p>
+    <p id="aiReason"></p>
+
+    <!-- TIMER -->
+    <div class="timer-bar">
+      <div id="timerProgress"></div>
+    </div>
+    <p id="timer"></p>
+
+    <!-- GAME BOARD -->
+    <div class="board neon-border">
+      <div class="cell" data-index="0"></div>
+      <div class="cell" data-index="1"></div>
+      <div class="cell" data-index="2"></div>
+      <div class="cell" data-index="3"></div>
+      <div class="cell" data-index="4"></div>
+      <div class="cell" data-index="5"></div>
+      <div class="cell" data-index="6"></div>
+      <div class="cell" data-index="7"></div>
+      <div class="cell" data-index="8"></div>
+    </div>
+
+    <!-- POWER-UPS -->
+    <div class="power-ups">
+      <button class="power-up" id="powerupUndo" title="Undo Last Move">↩️</button>
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="buttons">
+      <button id="hintBtn">💡 Hint</button>
+      <button id="undoBtn">↩ Undo</button>
+      <button id="suddenDeathToggleBtn">💀 Sudden Death</button>
+      <button id="restart">Restart</button>
+      <button id="resetStatsBtn">♻ Reset Stats</button>
+    </div>
+
+    <p id="hintCount">Hints left: 3</p>
+    <p class="fun-note" id="funNote"></p>
+
+    <!-- Social Share & Feedback moved to center -->
+    <div class="moved-panels">
+      <div class="analytics" id="socialShare">
+        <h3>🌐 Share Your Success</h3>
+        <button id="shareTwitter">Share on Twitter</button>
+        <button id="shareFacebook">Share on Facebook</button>
+      </div>
+      <div class="analytics" id="feedback">
+        <h3>📝 Send Feedback</h3>
+        <textarea id="feedbackText" placeholder="Have a suggestion or found a bug?"></textarea>
+        <button id="submitFeedbackBtn">Submit</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- =================== CHAT BOX (for PvP) =================== -->
+  <div class="chat-box">
+    <h3>Chat</h3>
+    <div id="chatMessages"></div>
+    <input type="text" id="chatInput" placeholder="Say something...">
+  </div>
+
+  <!-- =================== RIGHT: Side Panel =================== -->
+  <div class="side-panel">
+
+    <!-- AI Confidence -->
+    <div class="analytics">
+      <h3>🤖 AI Confidence</h3>
+      <div style="background:#333;border-radius:8px;">
+        <div id="aiConfidenceBar" style="height:10px;width:50%;background:gold;border-radius:8px;"></div>
+      </div>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="analytics leaderboard">
+      <h3>🏆 Leaderboard</h3>
+      <p>Total Games: <span id="lbGames">0</span></p>
+      <p>❌ X Wins: <span id="lbX">0</span></p>
+      <p>⭕ O Wins: <span id="lbO">0</span></p>
+      <p>🤝 Draws: <span id="lbDraws">0</span></p>
+      <p>Best Player: <span id="leaderName">X</span></p>
+      <p>Wins: <span id="leaderWins">0</span></p>
+    </div>
+
+    <!-- Match History -->
+    <div id="history" class="analytics">
+      <h3>🕒 Match History</h3>
+    </div>
+
+    <!-- Match Insights -->
+    <div class="analytics" id="insights">
+      <h3>🧠 Match Insights</h3>
+      <p id="insightText">Play a game to see insights</p>
+    </div>
+
+    <!-- Achievements -->
+    <div class="analytics" id="achievementsCard">
+      <h3>🏆 Achievements</h3>
+      <p id="achievementsText">No achievements yet. Keep playing!</p>
+      <!-- Badges will be added here by JS -->
+    </div>
+
+    <!-- Fun Facts -->
+    <div class="analytics" id="funFacts">
+      <h3>💡 Fun Facts & Tips</h3>
+      <p id="funFactText">The number of possible game combinations in a 3x3 Tic-Tac-Toe is 255,168.</p>
+    </div>
+
+    <!-- Advanced Stats -->
+    <div class="analytics" id="advancedStats">
+      <h3>📊 Advanced Stats</h3>
+      <p>Avg. Move Time: <span id="avgMoveTime">N/A</span></p>
+      <p>Power-ups Used: <span id="powerupsUsed">0</span></p>
+      <p>vs Easy Wins: <span id="vsEasyWins">0</span></p>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- VICTORY MODAL -->
+<div id="victoryModal">
+  <div class="modal-box">
+    <h2 id="victoryText"></h2>
+    <div class="buttons">
+      <button id="playAgainBtn">Play Again</button>
+      <button id="rematchBtn">Rematch</button>
+      <button id="shareBtn">Share Victory</button>
+      <button id="replayBtn">🎥 Replay Match</button>
+    </div>
+  </div>
+</div>
+
+<!-- AVATAR SELECTION MODAL -->
+<div id="avatarModal" class="modal">
+  <div class="modal-box">
+    <h2>Choose Your Avatar</h2>
+    <div id="avatarSelection"></div>
+    <button id="closeAvatarBtn">Close</button>
+  </div>
+</div>
+
+<!-- AUDIO -->
+<audio id="xSound" src="x.mp3"></audio>
+<audio id="oSound" src="o.mp3"></audio>
+<audio id="winSound" src="win.mp3"></audio>
+<audio id="achievementSound" src="achievement.mp3"></audio>
+<audio id="hoverSound" src="https://actions.google.com/sounds/v1/ui/ui_pop.ogg" preload="auto"></audio>
+<audio id="moveSound" src="https://actions.google.com/sounds/v1/cartoon/pop.ogg"></audio>
+<audio id="bonkSound" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+<audio id="bgMusic" loop>
+  <source src="https://actions.google.com/sounds/v1/ambiences/game_room_loop.ogg">
+</audio>
+
+<script src="script.js"></script>
+</body>
+</html>
